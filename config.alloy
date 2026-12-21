@@ -1,0 +1,35 @@
+// 1. Découverte des conteneurs via le socket Podman (compatible API Docker)
+discovery.docker "podman_containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+// 2. Extraction du nom propre du conteneur comme label Loki
+discovery.relabel "podman_labels" {
+  targets = discovery.docker.podman_containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_log_stream"]
+    target_label  = "stream"
+  }
+}
+
+// 3. Collecte des logs des conteneurs découverts
+loki.source.docker "podman_logs" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.podman_labels.output
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+// 4. Envoi vers votre conteneur Loki
+loki.write "local_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
