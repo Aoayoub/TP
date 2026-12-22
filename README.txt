@@ -10,8 +10,8 @@ Dans PowerShell, ouvrir ce dossier puis executer :
   docker compose ps
 
 3. Tester l'application Python
-  curl.exe http://localhost:8000/
-  curl.exe http://localhost:8000/health
+  curl.exe http://localhost:8085/
+  curl.exe http://localhost:8085/health
 
 4. Ouvrir Grafana
   URL : http://localhost:3000
